@@ -1,0 +1,42 @@
+{
+  "meta": {
+    "firma": "Beispiel Medizintechnik GmbH",
+    "titel": "Servicetechniker Medizintechnik (m/w/d)",
+    "kennziffer": "12345",
+    "datum": "2026-12-13",
+    "ort": "Musterstadt",
+    "ansprechpartner": "Frau Beispiel",
+    "empfaenger_email": "bewerbung@example.com",
+    "kanal": "email"
+  },
+  "anschreiben": {
+    "empfaenger_firma": "Beispiel Medizintechnik GmbH",
+    "empfaenger_strasse": "Beispielweg 7",
+    "empfaenger_ort": "12345 Musterstadt",
+    "ort_datum_lang": "Musterstadt, den 13. Dezember 2026",
+    "betreff": "Bewerbung als Servicetechniker Medizintechnik (m/w/d)",
+    "anrede": "Sehr geehrte Frau Beispiel,",
+    "absatz_1": "die Kombination aus technischer Fehlerdiagnose, Wartung und Prüfung medizinischer Geräte entspricht genau meinem beruflichen Schwerpunkt. Mit meiner Erfahrung im Service medizinischer Systeme möchte ich Ihr Serviceteam vor Ort unterstützen.",
+    "absatz_2": "In meiner bisherigen Tätigkeit als Service-Ingenieur war ich für die Inbetriebnahme, Wartung und Reparatur medizinischer Bildgebungssysteme verantwortlich. Zu meinen Aufgaben gehörten die systematische Fehleranalyse, der Austausch elektronischer Baugruppen sowie die Dokumentation aller Maßnahmen.",
+    "absatz_3": "Seit 2019 arbeite ich selbstständig im Bereich Medizintechnik und Systemintegration. Neben der technischen Instandhaltung gehören die Planung von Serviceeinsätzen und die Betreuung der Anwender zu meinem Alltag.",
+    "absatz_4": "Die Möglichkeit, mein Wissen auf weitere Gerätegruppen auszudehnen und mich in Ihre Prüfverfahren einzuarbeiten, finde ich besonders interessant. Ich arbeite mich gerne in neue Systeme ein.",
+    "absatz_5": "Ich bin deutschlandweit umzugsbereit und bringe die notwendige Reisebereitschaft für Außendiensteinsätze mit. Für ein erstes Gespräch stehe ich Ihnen gerne zur Verfügung.",
+    "absatz_6": "Ich freue mich darauf, Sie persönlich von meiner Motivation und meinen fachlichen Kenntnissen zu überzeugen.",
+    "gruss": "Mit freundlichen Grüßen",
+    "signatur": "Max Mustermann"
+  },
+  "lebenslauf": {
+    "ort_datum": "Musterstadt 13.12.2026"
+  },
+  "email": {
+    "betreff": "Bewerbung als Servicetechniker Medizintechnik (m/w/d) – Max Mustermann",
+    "text": "Sehr geehrte Frau Beispiel,\n\nanbei erhalten Sie meine Bewerbung als Servicetechniker Medizintechnik (m/w/d).\nMeine Unterlagen finden Sie in den Anhängen.\n\nFür Rückfragen stehe ich Ihnen gerne zur Verfügung.\n\nMit freundlichen Grüßen\nMax Mustermann"
+  },
+  "gehalt": {
+    "von": 46000,
+    "bis": 56000,
+    "mittel": 51000,
+    "quelle": "StepStone Gehaltsreport 2026 (Beispielwert)",
+    "hinweis": "Fiktiver Beispielwert, keine echte Marktanalyse."
+  }
+}

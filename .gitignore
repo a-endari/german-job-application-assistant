@@ -1,0 +1,58 @@
+# --- Python -------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# --- macOS --------------------------------------------------------------
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# --- Editors ------------------------------------------------------------
+.idea/
+.vscode/
+*.swp
+
+# --- Private application data -------------------------------------------
+# Everything below belongs to the person using the tool, never to the repo.
+00_Base/
+Bewerbungen/
+profile.json
+profile.md
+content.json
+layout.json
+meta.json
+status.json
+job.md
+notes.md
+email.md
+*.fill-state.json
+.fill-state.json
+
+# Word/PDF artefacts and screenshots
+*.docx
+*.doc
+*.dotx
+*.pdf
+*.pages
+*.png
+*.jpg
+*.jpeg
+
+# --- ...except the fictional example data committed on purpose ----------
+!examples/**/*.docx
+!examples/**/*.pdf
+
+# --- Local environment ---------------------------------------------------
+.env
+.env.*

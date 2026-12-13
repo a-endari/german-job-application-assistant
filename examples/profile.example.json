@@ -1,0 +1,8 @@
+{
+  "name": "Max Mustermann",
+  "stadt": "Musterstadt",
+  "email": "max.mustermann@example.com",
+  "telefon": "+49 170 0000000",
+  "anschreiben_datei": "Anschreiben_Muster.docx",
+  "lebenslauf_datei": "Lebenslauf_Basis.docx"
+}
