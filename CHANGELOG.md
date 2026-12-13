@@ -13,6 +13,10 @@ The workflow, folder layout and document output are unchanged.
   (`python -m bewerbung` also works).
 - Position-based slot map (`layout.json`) and template-drift detection.
   Placeholder anchors and personal strings were removed from the code.
+- Optional Markdown candidate profile (`00_Base/profile.md`) loaded as
+  assistant context; unreadable files raise instead of being ignored.
+- `bewerbung profile` read-only check for data directory, profile files and
+  master templates (`--json` for scripts).
 - Custom template support through `00_Base/slots.json`.
 - `bewerbung inspect` to find paragraph and table locators.
 - `bewerbung layout` to check a folder against its templates.
@@ -45,6 +49,8 @@ The workflow, folder layout and document output are unchanged.
 ### Changed
 
 - `profile.json` and `content.json` are validated before any write.
+- `profile.md` is read as UTF-8; a broken file is reported, never skipped
+  silently.
 - PDF backends are isolated behind a `Converter` interface.
 - `ort` / `datum_lang` were replaced by the complete line `ort_datum_lang`
   (for example `"Musterstadt, den 13. Dezember 2026"`).

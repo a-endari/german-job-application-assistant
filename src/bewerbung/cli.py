@@ -20,7 +20,15 @@ from . import applications as apps
 from . import documents as docs
 from . import layout as layout_mod
 from . import pdf as pdf_mod
-from .config import Paths, load_profile, resolve_home, template_path
+from .config import (
+    OPTIONAL_PROFILE_DEFAULTS,
+    REQUIRED_PROFILE_KEYS,
+    Paths,
+    front_matter_keys,
+    load_profile,
+    resolve_home,
+    template_path,
+)
 from .docx_ops import get_paragraph, text_blocks
 from .errors import BewerbungError, ContentError
 from .util import parse_iso_date
@@ -230,6 +238,67 @@ def cmd_list(args: argparse.Namespace, paths: Paths) -> int:
     return 0
 
 
+def _file_size(path: Path) -> str:
+    size = path.stat().st_size
+    if size >= 1024 * 1024:
+        return f"{size / (1024 * 1024):.1f} MB"
+    return f"{size / 1024:.1f} KB"
+
+
+def cmd_profile(args: argparse.Namespace, paths: Paths) -> int:
+    """Read-only check: data directory, profile files and master templates."""
+    profile = load_profile(paths)
+
+    templates: dict[str, dict[str, object]] = {}
+    for doc_key in layout_mod.DOCUMENT_KEYS:
+        path = template_path(paths, profile, doc_key)
+        templates[doc_key] = {
+            "path": str(path),
+            "bytes": path.stat().st_size,
+        }
+
+    extra_keys = sorted(
+        set(profile.data) - set(REQUIRED_PROFILE_KEYS) - set(OPTIONAL_PROFILE_DEFAULTS)
+    )
+    markdown_keys = front_matter_keys(profile.markdown)
+    payload = {
+        "home": str(paths.home),
+        "profile_json": {
+            "path": str(profile.path),
+            "required_keys": list(REQUIRED_PROFILE_KEYS),
+            "required_present": True,
+            "extra_keys": extra_keys,
+        },
+        "profile_markdown": {
+            "path": str(paths.profile_md_path),
+            "loaded": profile.markdown_path is not None,
+            "bytes": len(profile.markdown.encode("utf-8")),
+            "front_matter_keys": markdown_keys,
+        },
+        "templates": templates,
+    }
+
+    if args.json:
+        print(json.dumps(payload, indent=2, ensure_ascii=False))
+        return 0
+
+    print(f"Datenverzeichnis: {paths.home}")
+    extra = f" · Zusatzfelder: {', '.join(extra_keys)}" if extra_keys else ""
+    print(f"profile.json:     OK  {profile.path}{extra}")
+
+    if profile.markdown_path is None:
+        print(f"profile.md:       fehlt (optional)  {paths.profile_md_path}")
+    else:
+        keys = f" · Front-Matter: {', '.join(markdown_keys)}" if markdown_keys else ""
+        size = _file_size(profile.markdown_path)
+        print(f"profile.md:       OK  {profile.markdown_path} ({size}{keys})")
+
+    for doc_key, info in templates.items():
+        path = Path(str(info["path"]))
+        print(f"{doc_key.capitalize():<17} OK  {path} ({_file_size(path)})")
+    return 0
+
+
 def cmd_layout(args: argparse.Namespace, paths: Paths) -> int:
     profile = load_profile(paths)
     folder = apps.find_application(paths, args.ordner)
@@ -264,6 +333,7 @@ def build_parser() -> argparse.ArgumentParser:
             '  bewerbung fill "001 - SAP SE - Servicetechniker - 2026-12-13"\n'
             '  bewerbung pdf  "001"\n'
             '  bewerbung status "001" --gesendet email\n'
+            "  bewerbung profile\n"
             "  bewerbung list\n"
         ),
     )
@@ -302,6 +372,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_text = sub.add_parser("text", help="Klartext einer Vorlage ausgeben")
     p_text.add_argument("dokument", choices=list(layout_mod.DOCUMENT_KEYS))
     p_text.set_defaults(func=cmd_text)
+
+    p_profile = sub.add_parser("profile", help="Datenverzeichnis, Profil und Vorlagen prüfen")
+    p_profile.add_argument("--json", action="store_true", help="maschinenlesbare Ausgabe")
+    p_profile.set_defaults(func=cmd_profile)
 
     p_inspect = sub.add_parser("inspect", help="Absätze/Zeilen einer DOCX mit Locator anzeigen")
     p_inspect.add_argument("datei")

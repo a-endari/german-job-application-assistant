@@ -93,6 +93,20 @@ bewerbung text lebenslauf
 Useful to read the user's base documents without Word, and the source of truth
 for claims that may appear in the letter.
 
+## `profile` — check data directory, profile and templates
+
+```bash
+bewerbung profile
+bewerbung profile --json
+```
+
+Read-only. Prints the resolved data directory, whether `profile.json` and
+`profile.md` were loaded, the front matter keys of the Markdown profile, JSON
+keys that the generator does not use (they are preserved, not an error), and
+both master templates with their file sizes. Exits `1` only when a required
+file cannot be loaded; a missing optional `profile.md` is reported as
+`fehlt (optional)`.
+
 ## `inspect` — show paragraphs and locators
 
 ```bash

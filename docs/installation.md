@@ -76,11 +76,16 @@ cp examples/templates/Lebenslauf_Basis.docx ~/Documents/Bewerbungen/00_Base/
 ```
 
 Edit `profile.json` (name, city, email, phone) and replace the two `.docx`
-files with your own templates. See
-[configuration.md](configuration.md) for the slot map that tells the tool
-where each field lives.
+files with your own templates. A detailed `00_Base/profile.md` is optional but
+recommended: it gives the assistant career context without changing the
+machine-readable JSON. See [configuration.md](configuration.md) for the slot
+map that tells the tool where each field lives.
 
-Then check the installation:
+Then check the installation without generating anything:
+
+```bash
+bewerbung profile
+```
 
 ```bash
 bewerbung text anschreiben

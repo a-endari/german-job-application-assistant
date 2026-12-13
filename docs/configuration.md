@@ -2,10 +2,25 @@
 
 Everything configurable lives in the data directory, never in the repository.
 
+## Data directory
+
+The data directory is resolved at every call, never baked into the code:
+
+| Priority | Source | Example |
+|---|---|---|
+| 1 | `--home PATH` | `bewerbung --home ~/Applications/Bewerbungen list` |
+| 2 | `BEWERBUNG_HOME` | `export BEWERBUNG_HOME=~/Applications/Bewerbungen` |
+| 3 | default | `~/Documents/Bewerbungen` |
+
+The default is already the recommended layout, so nothing has to be configured
+for a normal installation. `bewerbung profile` prints the resolved directory
+before doing anything else, which makes a wrong environment variable obvious.
+
 ```text
 ~/Documents/Bewerbungen/
 ├── 00_Base/
 │   ├── profile.json               # your identity + template file names
+│   ├── profile.md                 # optional: detailed candidate context
 │   ├── Anschreiben_Muster.docx    # master cover letter
 │   ├── Lebenslauf_Basis.docx      # master CV
 │   └── slots.json                 # optional: custom slot map
@@ -38,6 +53,37 @@ Everything configurable lives in the data directory, never in the repository.
 
 Missing optional keys are treated as empty strings. Missing or empty template
 names stop every command with a readable error.
+
+Keys the document generator does not use (for example `linkedin`, `sprache`
+or `ansprache`) are kept in memory and never discarded. They are reported as
+"Zusatzfelder" by `bewerbung profile`.
+
+## `profile.md` (optional candidate context)
+
+`00_Base/profile.md` is the assistant's detailed, human-readable profile:
+career history, skills, language levels, relocation constraints, writing
+preferences, privacy rules. It is private and must never be committed.
+
+`bewerbung` reads the file into `Profile.markdown` and exposes its YAML front
+matter keys. It does **not** parse the prose into document fields: the Markdown
+is context for the assistant, while `profile.json` remains the machine-readable
+source for `name`, `stadt`, `email`, `telefon` and the template file names.
+
+If the file is absent, the tool still works; `bewerbung profile` reports it as
+`fehlt (optional)`. If it exists but cannot be read as UTF-8, the command
+stops with an error instead of silently ignoring it.
+
+## Checking the configuration
+
+```bash
+bewerbung profile
+bewerbung profile --json
+```
+
+Read-only check that prints the resolved data directory, both profile files,
+the recognised front matter keys, any extra JSON keys, and both master
+templates with their sizes. No document is generated and nothing is written.
+Use `--json` for scripts and assistants.
 
 ## Template slot map
 

@@ -4,6 +4,12 @@ The tool is deterministic. Everything that requires judgement — reading a job
 ad, researching a company, writing German prose, estimating a salary — is done
 by an assistant or by the user. The boundary is one JSON file.
 
+Before writing for a candidate, read their context once:
+`00_Base/profile.md` (career facts, language level, relocation constraints,
+writing preferences) and `bewerbung text lebenslauf` (the authoritative CV).
+`profile.json` is the machine-readable configuration; `profile.md` is the
+assistant's background. Never treat one as a substitute for the other.
+
 ```text
 job ad ──► assistant: research, letter, salary ──► content.json
                                                       │
@@ -13,16 +19,18 @@ job ad ──► assistant: research, letter, salary ──► content.json
 
 ## The loop
 
-1. `bewerbung new …` creates the folder and a pre-filled `content.json`.
-2. The user or assistant saves the ad into `job.md` and writes `notes.md`
+1. `bewerbung profile` checks the data directory, both profile files and both
+   templates. It writes nothing.
+2. `bewerbung new …` creates the folder and a pre-filled `content.json`.
+3. The user or assistant saves the ad into `job.md` and writes `notes.md`
    (company research with sources, requirement coverage, salary sources).
-3. The assistant edits `content.json` only.
-4. `bewerbung fill "<folder>" --check` validates without writing.
-5. `bewerbung fill "<folder>"` renders the documents and `email.md`.
-6. `bewerbung pdf "<folder>"` exports both PDFs.
-7. The user looks at the PDF (at least once) and sends the application.
-8. `bewerbung status "<folder>" --gesendet email|portal|post`.
-9. `bewerbung list` shows due follow-ups after 10 days.
+4. The assistant edits `content.json` only.
+5. `bewerbung fill "<folder>" --check` validates without writing.
+6. `bewerbung fill "<folder>"` renders the documents and `email.md`.
+7. `bewerbung pdf "<folder>"` exports both PDFs.
+8. The user looks at the PDF (at least once) and sends the application.
+9. `bewerbung status "<folder>" --gesendet email|portal|post`.
+10. `bewerbung list` shows due follow-ups after 10 days.
 
 ## `content.json` schema
 
@@ -93,7 +101,9 @@ Field rules:
   files.
 - **Do not invent experience, employers, dates or skills.** Everything in the
   letter must be traceable to the CV template text (`bewerbung text
-  lebenslauf`) or `profile.json`.
+  lebenslauf`), `profile.json` or `00_Base/profile.md`.
+- **Do not rewrite the CV or the Anschreiben template.** They are the
+  stylistic and factual reference; only the date fields are updated by `fill`.
 - **Do not invent company facts.** They belong in `notes.md` with a URL.
 - **Do not put the salary estimate in the letter** unless the ad explicitly
   asks for a salary expectation.

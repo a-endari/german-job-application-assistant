@@ -31,6 +31,8 @@ model writing **text** and keeps Python writing **documents**.
   then replaced atomically. A failed run leaves the previous state intact.
 - **Manual-edit protection** — a document you edited in Word is not silently
   overwritten.
+- **Profile check** — `bewerbung profile` loads `profile.json` and the optional
+  Markdown profile, verifies both master templates and writes nothing.
 - **Template drift detection** — if the master template changes underneath a
   layout, `fill` stops with a clear error instead of writing into the wrong
   paragraph.
@@ -79,18 +81,22 @@ mkdir -p ~/Documents/Bewerbungen/00_Base
 cp examples/profile.example.json ~/Documents/Bewerbungen/00_Base/profile.json
 cp examples/templates/*.docx ~/Documents/Bewerbungen/00_Base/
 #    The example file names already match profile.json.
+#    Optional: put your detailed candidate context into 00_Base/profile.md.
 
-# 2. Create an application
+# 2. Check the configuration (read-only, generates nothing)
+bewerbung profile
+
+# 3. Create an application
 bewerbung new --firma "Beispiel Medizintechnik GmbH" \
               --titel "Servicetechniker Medizintechnik (m/w/d)" \
               --kennziffer "12345" --quelle StepStone
 
-# 3. Fill job.md and content.json (by hand, or let your AI assistant do it)
-# 4. Generate
+# 4. Fill job.md and content.json (by hand, or let your AI assistant do it)
+# 5. Generate
 bewerbung fill "001"
 bewerbung pdf  "001"
 
-# 5. After sending
+# 6. After sending
 bewerbung status "001" --gesendet email
 bewerbung list
 ```
@@ -118,7 +124,7 @@ The generated folder:
 | [docs/usage.md](docs/usage.md) | Every command and option |
 | [docs/configuration.md](docs/configuration.md) | `profile.json`, templates, custom slot maps |
 | [docs/workflow.md](docs/workflow.md) | The AI contract: inputs, outputs, JSON schema |
-| [docs/troubleshooting.md](docs/troubleshooting.md) | Anchors, templates, PDF, Word |
+| [docs/troubleshooting.md](docs/troubleshooting.md) | Profiles, templates, PDF, Word |
 
 The `skills/bewerbung/` directory contains a ready-made
 [OpenCode](https://opencode.ai) skill (prompt + German style guide) that drives

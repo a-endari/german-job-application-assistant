@@ -17,6 +17,7 @@ from .util import read_json
 DEFAULT_HOME = "~/Documents/Bewerbungen"
 BASE_DIRNAME = "00_Base"
 PROFILE_FILENAME = "profile.json"
+PROFILE_MD_FILENAME = "profile.md"
 
 REQUIRED_PROFILE_KEYS = ("anschreiben_datei", "lebenslauf_datei")
 OPTIONAL_PROFILE_DEFAULTS: dict[str, str] = {
@@ -42,6 +43,10 @@ class Paths:
         return self.base / PROFILE_FILENAME
 
     @property
+    def profile_md_path(self) -> Path:
+        return self.base / PROFILE_MD_FILENAME
+
+    @property
     def years(self) -> list[Path]:
         if not self.home.is_dir():
             return []
@@ -60,11 +65,19 @@ def resolve_home(home: str | os.PathLike[str] | None = None) -> Paths:
 
 @dataclass
 class Profile:
-    """Validated profile.json plus the raw data for anything extra."""
+    """Validated profile.json plus the optional Markdown profile.
+
+    ``data`` keeps every JSON key, including keys the document generator does
+    not use, so no candidate information is silently discarded. ``markdown``
+    is the raw text of ``profile.md``; it is context for the assistant, not an
+    input to document rendering.
+    """
 
     data: dict[str, Any]
     path: Path
     extra: dict[str, Any] = field(default_factory=dict)
+    markdown: str = ""
+    markdown_path: Path | None = None
 
     @property
     def anschreiben_datei(self) -> str:
@@ -114,7 +127,44 @@ def load_profile(paths: Paths) -> Profile:
     for key, default in OPTIONAL_PROFILE_DEFAULTS.items():
         data.setdefault(key, default)
 
-    return Profile(data=data, path=path)
+    markdown_path = paths.profile_md_path
+    markdown = ""
+    loaded_markdown_path: Path | None = None
+    if markdown_path.exists():
+        try:
+            markdown = markdown_path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            raise ConfigError(f"{markdown_path} konnte nicht gelesen werden: {exc}") from None
+        loaded_markdown_path = markdown_path
+
+    return Profile(
+        data=data,
+        path=path,
+        markdown=markdown,
+        markdown_path=loaded_markdown_path,
+    )
+
+
+def front_matter_keys(markdown: str) -> list[str]:
+    """Top-level keys of a simple YAML front matter block, without PyYAML.
+
+    Used by ``bewerbung profile`` to prove the Markdown file was read. Only
+    top-level ``key:`` lines between the first two ``---`` markers count;
+    values and nested structures are ignored.
+    """
+    lines = markdown.splitlines()
+    if not lines or lines[0].strip() != "---":
+        return []
+    keys: list[str] = []
+    for line in lines[1:]:
+        if line.strip() == "---":
+            return keys
+        if not line.strip() or line[0].isspace() or line.lstrip().startswith(("#", "-")):
+            continue
+        key, separator, _ = line.partition(":")
+        if separator:
+            keys.append(key.strip())
+    return []
 
 
 def template_path(paths: Paths, profile: Profile, doc_key: str) -> Path:

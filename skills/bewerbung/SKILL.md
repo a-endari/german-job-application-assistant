@@ -18,7 +18,7 @@ overrides it):
 
 ```text
 00_Base/      Anschreiben_Muster.docx · Lebenslauf_Basis.docx · profile.json
-              slots.json (optional, custom templates)
+              profile.md (detailed candidate context, optional) · slots.json
 <Jahr>/<NNN> - <Firma> - <Titel> - <YYYY-MM-DD>/
               job.md · job.pdf · notes.md · content.json · layout.json
               Anschreiben.docx/.pdf · Lebenslauf.docx/.pdf · email.md · status.json
@@ -31,9 +31,10 @@ overrides it):
    Word files. If `fill` cannot place a text, fix `content.json` or the slot
    map — never the document.
 2. **Never invent experience.** Every skill, employer, year and number in the
-   letter must appear in `$B text lebenslauf` or `00_Base/profile.json`. If the
-   ad asks for something the CV lacks, either reflect genuine adjacent
-   experience or leave it out. A German employer checks references.
+   letter must appear in `$B text lebenslauf`, `00_Base/profile.md` or
+   `00_Base/profile.json`. If the ad asks for something the CV lacks, either
+   reflect genuine adjacent experience or leave it out. A German employer
+   checks references.
 3. **Never invent the job or the company.** Work only from the ad text the user
    pasted plus what you actually found in search results with a URL.
 4. **One page for the Anschreiben.** Check the page count that `pdf` prints.
@@ -41,6 +42,18 @@ overrides it):
    length. Rewrite the content, not the architecture.
 
 ## Workflow
+
+### 0. Read the candidate context
+
+```bash
+$B profile                    # data dir, profile.json, profile.md, templates
+$B text lebenslauf            # authoritative CV
+```
+
+Read `00_Base/profile.md` as well. It contains the candidate's real career
+history, language level, relocation constraints and writing preferences. Use it
+to decide what is true and what tone is realistic; use `profile.json` for
+machine configuration. Never invent a fact that is absent from both.
 
 ### 1. Get the ad
 

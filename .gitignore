@@ -29,6 +29,7 @@ htmlcov/
 Bewerbungen/
 profile.json
 profile.md
+profile.*.md
 content.json
 layout.json
 meta.json

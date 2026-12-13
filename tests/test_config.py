@@ -10,6 +10,7 @@ import pytest
 from bewerbung.config import (
     DEFAULT_HOME,
     Paths,
+    front_matter_keys,
     load_profile,
     resolve_home,
     template_path,
@@ -39,6 +40,7 @@ def test_paths_base_and_years(home):
     paths = resolve_home(home)
     assert paths.base == home / "00_Base"
     assert paths.profile_path == home / "00_Base" / "profile.json"
+    assert paths.profile_md_path == home / "00_Base" / "profile.md"
     (home / "2025").mkdir()
     (home / "not-a-year").mkdir()
     assert [path.name for path in paths.years] == ["2025"]
@@ -55,6 +57,35 @@ def test_load_profile(home):
     assert profile.email == "max.mustermann@example.com"
     assert profile.anschreiben_datei == "Anschreiben_Muster.docx"
     assert profile.lebenslauf_datei == "Lebenslauf_Basis.docx"
+    assert profile.markdown == ""
+    assert profile.markdown_path is None
+
+
+def test_load_profile_reads_markdown(home):
+    markdown = (
+        "---\ntype: candidate-profile\nname: Max Mustermann\nskills:\n  - Python\n---\n\n# Profil\n"
+    )
+    (home / "00_Base" / "profile.md").write_text(markdown, encoding="utf-8")
+
+    profile = load_profile(resolve_home(home))
+
+    assert profile.markdown == markdown
+    assert profile.markdown_path == home / "00_Base" / "profile.md"
+    assert front_matter_keys(profile.markdown) == ["type", "name", "skills"]
+
+
+def test_load_profile_unreadable_markdown(home):
+    (home / "00_Base" / "profile.md").mkdir()
+    with pytest.raises(ConfigError, match="konnte nicht gelesen werden"):
+        load_profile(resolve_home(home))
+
+
+def test_front_matter_keys_variants():
+    assert front_matter_keys("") == []
+    assert front_matter_keys("# ohne Front Matter\nname: x") == []
+    assert front_matter_keys("---\nname: x\n---\n") == ["name"]
+    assert front_matter_keys("---\ntags:\n  - a\nname: x\n---\n") == ["tags", "name"]
+    assert front_matter_keys("---\nname: x\n") == []
 
 
 def test_load_profile_missing(home):

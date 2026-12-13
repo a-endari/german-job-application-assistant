@@ -247,6 +247,59 @@ def test_text_command_prints_template(home, capsys):
     assert "Sehr geehrte Damen und Herren," in out
 
 
+def test_profile_command_reports_loaded_files(home, capsys):
+    profile_path = home / "00_Base" / "profile.json"
+    data = json.loads(profile_path.read_text(encoding="utf-8"))
+    data["linkedin"] = "linkedin.com/in/example"
+    profile_path.write_text(json.dumps(data), encoding="utf-8")
+    (home / "00_Base" / "profile.md").write_text(
+        "---\ntype: candidate-profile\nname: Max Mustermann\n---\n\n# Profil\n",
+        encoding="utf-8",
+    )
+
+    code, out, err = run(capsys, "--home", home, "profile")
+
+    assert code == 0, err
+    assert f"Datenverzeichnis: {home.resolve()}" in out
+    assert "profile.json:     OK" in out
+    assert "Zusatzfelder: linkedin" in out
+    assert "profile.md:       OK" in out
+    assert "Front-Matter: type, name" in out
+    assert str(home / "00_Base" / "Anschreiben_Muster.docx") in out
+    assert str(home / "00_Base" / "Lebenslauf_Basis.docx") in out
+    assert out.count(" OK  ") >= 4
+
+
+def test_profile_command_without_markdown(home, capsys):
+    code, out, err = run(capsys, "--home", home, "profile")
+    assert code == 0, err
+    assert "profile.md:       fehlt (optional)" in out
+
+
+def test_profile_command_json(home, capsys):
+    markdown = "---\ntype: candidate-profile\n---\n"
+    (home / "00_Base" / "profile.md").write_text(markdown, encoding="utf-8")
+
+    code, out, err = run(capsys, "--home", home, "profile", "--json")
+
+    assert code == 0, err
+    payload = json.loads(out)
+    assert payload["home"] == str(home.resolve())
+    assert payload["profile_json"]["required_present"] is True
+    assert payload["profile_markdown"]["loaded"] is True
+    assert payload["profile_markdown"]["bytes"] == len(markdown.encode("utf-8"))
+    assert payload["profile_markdown"]["front_matter_keys"] == ["type"]
+    assert set(payload["templates"]) == {"anschreiben", "lebenslauf"}
+    assert payload["templates"]["anschreiben"]["bytes"] > 0
+
+
+def test_profile_command_missing_profile(home, capsys):
+    (home / "00_Base" / "profile.json").unlink()
+    code, _, err = run(capsys, "--home", home, "profile")
+    assert code == 1
+    assert "profile.json fehlt" in err
+
+
 def test_version(capsys):
     with pytest.raises(SystemExit) as excinfo:
         main(["--version"])
